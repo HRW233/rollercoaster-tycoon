@@ -1,0 +1,14 @@
+[package]
+name = "gen_art"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Procedural, code-only art generator for Rollercoaster Tycoon"
+
+[dependencies]
+shared.workspace = true
+tiny-skia.workspace = true
+
+[[bin]]
+name = "gen_art"
+path = "src/main.rs"

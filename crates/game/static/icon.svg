@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Rollercoaster Tycoon</title>
+  <circle cx="256" cy="256" r="256" fill="#FFD9A0"/>
+  <circle cx="256" cy="318" r="243" fill="#7FC6E8" opacity="0.35"/>
+  <path d="M0 512 L0 360 Q256 250 512 360 L512 512 Z" fill="#6DBE45"/>
+  <path d="M118 480 L256 248 L394 480" fill="none" stroke="#6C7A89" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="256" cy="248" r="132" fill="none" stroke="#FFFFFF" stroke-width="18"/>
+  <g stroke="#FFFFFF" stroke-width="8" opacity="0.9">
+    <line x1="256" y1="248" x2="256" y2="116"/>
+    <line x1="256" y1="248" x2="349" y2="155"/>
+    <line x1="256" y1="248" x2="388" y2="248"/>
+    <line x1="256" y1="248" x2="349" y2="341"/>
+    <line x1="256" y1="248" x2="256" y2="380"/>
+    <line x1="256" y1="248" x2="163" y2="341"/>
+    <line x1="256" y1="248" x2="124" y2="248"/>
+    <line x1="256" y1="248" x2="163" y2="155"/>
+  </g>
+  <g fill="#E0574B">
+    <circle cx="256" cy="116" r="19"/><circle cx="349" cy="155" r="19"/>
+    <circle cx="388" cy="248" r="19"/><circle cx="349" cy="341" r="19"/>
+    <circle cx="256" cy="380" r="19"/><circle cx="163" cy="341" r="19"/>
+    <circle cx="124" cy="248" r="19"/><circle cx="163" cy="155" r="19"/>
+  </g>
+  <circle cx="256" cy="248" r="26" fill="#8E5AC8"/>
+  <path d="M20 420 L120 338 L210 410 L318 316 L470 410" fill="none" stroke="#9B6B4A" stroke-width="14" stroke-linecap="round"/>
+</svg>

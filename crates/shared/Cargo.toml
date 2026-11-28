@@ -1,0 +1,12 @@
+[package]
+name = "shared"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared data model, save format and branding for Rollercoaster Tycoon"
+
+[dependencies]
+serde.workspace = true
+bincode.workspace = true
+miniz_oxide.workspace = true
+thiserror.workspace = true

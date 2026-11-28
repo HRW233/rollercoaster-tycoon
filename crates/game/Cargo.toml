@@ -1,0 +1,77 @@
+[package]
+name = "game"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Rollercoaster Tycoon - Bevy isometric park management game"
+
+[dependencies]
+shared.workspace = true
+sim.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+bevy_egui = { version = "0.43.1", default-features = false, features = [
+    "render",
+    "default_fonts",
+] }
+bevy_ecs.workspace = true
+
+# Feature list is explicit (rather than the `2d` umbrella) so the build does not
+# need Wayland or gamepad system libraries, and so the wasm build cannot pick up
+# threading features it cannot support.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+bevy = { version = "0.20.1", default-features = false, features = [
+    "std",
+    "async_executor",
+    "reflect_auto_register",
+    "bevy_asset",
+    "bevy_log",
+    "bevy_state",
+    "bevy_window",
+    "bevy_winit",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_sprite",
+    "bevy_sprite_render",
+    "bevy_image",
+    "bevy_color",
+    "bevy_camera",
+    "png",
+    "x11",
+    "multi_threaded",
+    "default_font",
+] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy = { version = "0.20.1", default-features = false, features = [
+    "std",
+    "async_executor",
+    "reflect_auto_register",
+    "bevy_asset",
+    "bevy_log",
+    "bevy_state",
+    "bevy_window",
+    "bevy_winit",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_sprite",
+    "bevy_sprite_render",
+    "bevy_image",
+    "bevy_color",
+    "bevy_camera",
+    "png",
+    "web",
+    "webgl2",
+    "default_font",
+] }
+wasm-bindgen = "0.2.101"
+js-sys = "0.3.78"
+web-sys = { version = "0.3.78", features = [
+    "Window",
+    "Storage",
+    "Document",
+    "Element",
+    "HtmlElement",
+    "console",
+] }
+console_error_panic_hook = "0.1.7"

@@ -174,6 +174,11 @@ fn hud(ctx: &egui::Context, ui: &mut Ui) {
                 .corner_radius(8)
                 .inner_margin(egui::Margin::symmetric(12, 8))
                 .show(root, |bar| {
+                    bar.label(format!(
+                        "[dbg {} {:?}]",
+                        ui.state.panel_rects.len(),
+                        ctx.input(|i| i.pointer.latest_pos())
+                    ));
                     bar.horizontal_wrapped(|bar| {
                         bar.vertical(|bar| {
                             bar.strong(GAME_TITLE);

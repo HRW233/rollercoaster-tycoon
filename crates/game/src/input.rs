@@ -30,6 +30,10 @@ pub fn camera_and_picking(
         return;
     };
 
+    // Remember the raw cursor: the interface pass uses it to decide whether the
+    // pointer is over a panel, which we cannot ask egui reliably in the browser.
+    ui.pointer_pos = window.cursor_position();
+
     // Zoom with the wheel, clamped so the park never shrinks to nothing.  The
     // wheel is ignored while the pointer is over the interface, so scrolling the
     // build palette does not also zoom the park out from under it.

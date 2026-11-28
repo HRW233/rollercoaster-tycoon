@@ -237,7 +237,7 @@ fn hud(ctx: &egui::Context, ui: &mut Ui) {
                     });
                 });
         });
-    mark_ui_rect(ctx, ui.state, area.response.rect);
+    mark_ui_rect(ui.state, area.response.rect);
 }
 
 fn build_palette(ctx: &egui::Context, ui: &mut Ui) {
@@ -327,13 +327,13 @@ fn build_palette(ctx: &egui::Context, ui: &mut Ui) {
                         });
                 });
         });
-    mark_ui_rect(ctx, ui.state, area.response.rect);
+    mark_ui_rect(ui.state, area.response.rect);
 }
 
 /// Marks the pointer as being over the interface when it sits inside `rect`.
-fn mark_ui_rect(ctx: &egui::Context, state: &mut UiState, rect: egui::Rect) {
-    if let Some(pointer) = ctx.input(|input| input.pointer.hover_pos()) {
-        if rect.contains(pointer) {
+fn mark_ui_rect(state: &mut UiState, rect: egui::Rect) {
+    if let Some(pointer) = state.pointer_pos {
+        if rect.contains(egui::pos2(pointer.x, pointer.y)) {
             state.pointer_over_ui = true;
         }
     }
@@ -384,7 +384,7 @@ fn management_windows(ctx: &egui::Context, ui: &mut Ui) {
             WindowKind::About => about_window(window),
         });
     if let Some(shown) = &shown {
-        mark_ui_rect(ctx, ui.state, shown.response.rect);
+        mark_ui_rect(ui.state, shown.response.rect);
     }
     if !open {
         ui.state.window = None;

@@ -102,6 +102,8 @@ pub struct UiState {
     pub last_save_message: Option<String>,
     /// Set by the egui pass: the pointer is over a panel, not the park.
     pub pointer_over_ui: bool,
+    /// Raw cursor position in window points, recorded before the interface runs.
+    pub pointer_pos: Option<Vec2>,
 }
 
 impl Default for UiState {
@@ -118,6 +120,7 @@ impl Default for UiState {
             show_controls: true,
             last_save_message: None,
             pointer_over_ui: false,
+            pointer_pos: None,
         }
     }
 }

@@ -145,6 +145,9 @@ pub fn draw_ui(
         return;
     };
     ctx.set_visuals(egui::Visuals::light());
+    // The panels below set this again when the pointer is inside them, so the
+    // park ignores clicks and the wheel while the interface is under the cursor.
+    state.pointer_over_ui = false;
 
     {
         let mut ui = Ui {
@@ -161,14 +164,10 @@ pub fn draw_ui(
 
     ghost_overlay(ctx, &game, &state, &camera);
     toast_overlay(ctx, &state);
-    // Any egui area counts, not just an interactable widget: the gap between two
-    // palette rows still belongs to the palette, and scrolling it must not also
-    // zoom the park or place a tile underneath.
-    state.pointer_over_ui = ctx.is_pointer_over_egui();
 }
 
 fn hud(ctx: &egui::Context, ui: &mut Ui) {
-    egui::Area::new(egui::Id::new("hud"))
+    let area = egui::Area::new(egui::Id::new("hud"))
         .anchor(egui::Align2::LEFT_TOP, egui::vec2(10.0, 10.0))
         .show(ctx, |root| {
             egui::Frame::new()
@@ -238,10 +237,11 @@ fn hud(ctx: &egui::Context, ui: &mut Ui) {
                     });
                 });
         });
+    mark_ui_rect(ctx, ui.state, area.response.rect);
 }
 
 fn build_palette(ctx: &egui::Context, ui: &mut Ui) {
-    egui::Area::new(egui::Id::new("palette"))
+    let area = egui::Area::new(egui::Id::new("palette"))
         .anchor(egui::Align2::LEFT_TOP, egui::vec2(10.0, 96.0))
         .show(ctx, |root| {
             let max_height = (ctx.content_rect().height() - 96.0).max(140.0);
@@ -327,6 +327,16 @@ fn build_palette(ctx: &egui::Context, ui: &mut Ui) {
                         });
                 });
         });
+    mark_ui_rect(ctx, ui.state, area.response.rect);
+}
+
+/// Marks the pointer as being over the interface when it sits inside `rect`.
+fn mark_ui_rect(ctx: &egui::Context, state: &mut UiState, rect: egui::Rect) {
+    if let Some(pointer) = ctx.input(|input| input.pointer.hover_pos()) {
+        if rect.contains(pointer) {
+            state.pointer_over_ui = true;
+        }
+    }
 }
 
 fn section(panel: &mut egui::Ui, title: &str) {
@@ -358,7 +368,7 @@ fn management_windows(ctx: &egui::Context, ui: &mut Ui) {
         WindowKind::About => "About",
     };
     let mut open = true;
-    egui::Window::new(title)
+    let shown = egui::Window::new(title)
         .open(&mut open)
         .default_width(390.0)
         .default_pos(egui::pos2(238.0, 120.0))
@@ -373,6 +383,9 @@ fn management_windows(ctx: &egui::Context, ui: &mut Ui) {
             WindowKind::Saves => saves_window(window, ui),
             WindowKind::About => about_window(window),
         });
+    if let Some(shown) = &shown {
+        mark_ui_rect(ctx, ui.state, shown.response.rect);
+    }
     if !open {
         ui.state.window = None;
     }

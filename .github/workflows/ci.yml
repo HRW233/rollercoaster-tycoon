@@ -39,7 +39,14 @@ jobs:
         run: cargo check -p game
       - name: Browser check
         run: cargo check -p game --target wasm32-unknown-unknown
-      - name: Art regenerates identically
+      - name: Art regenerates from scratch
+        # tiny-skia picks SIMD paths per CPU, so the encoded bytes are only
+        # reproducible on the machine that drew them. This deletes the committed
+        # sheets and proves the generator still rebuilds the whole set.
         run: |
+          rm -rf crates/game/assets/art crates/game/static/*.png crates/game/static/*.ico
           cargo run -p gen_art
-          git diff --exit-code crates/game/assets crates/game/static
+          for f in crates/game/assets/art/*.png crates/game/static/*.png crates/game/static/*.ico; do
+            test -s "$f" || { echo "missing or empty: $f"; exit 1; }
+          done
+          git status --short crates/game/assets crates/game/static

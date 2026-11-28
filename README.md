@@ -12,6 +12,9 @@ books, and try to keep fifteen hundred guests happy enough to stay.
 
 ## Play it
 
+**Play online:** <https://hrw233.github.io/rollercoaster-tycoon/> — the browser
+build, served by GitHub Pages.
+
 **Desktop**
 
 ```bash

@@ -161,7 +161,10 @@ pub fn draw_ui(
 
     ghost_overlay(ctx, &game, &state, &camera);
     toast_overlay(ctx, &state);
-    state.pointer_over_ui = ctx.egui_wants_pointer_input();
+    // Any egui area counts, not just an interactable widget: the gap between two
+    // palette rows still belongs to the palette, and scrolling it must not also
+    // zoom the park or place a tile underneath.
+    state.pointer_over_ui = ctx.is_pointer_over_egui();
 }
 
 fn hud(ctx: &egui::Context, ui: &mut Ui) {

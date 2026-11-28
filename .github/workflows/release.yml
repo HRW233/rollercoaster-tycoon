@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  native:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x86_64
+            os: windows-latest
+            archive: rct-windows-x86_64.zip
+          - name: linux-x86_64
+            os: ubuntu-latest
+            archive: rct-linux-x86_64.tar.gz
+          - name: macos-aarch64
+            os: macos-latest
+            archive: rct-macos-aarch64.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release -p game
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/game.exe dist/
+          Copy-Item -Recurse crates/game/assets dist/
+          Compress-Archive -Path dist/* -Destination "${{ matrix.archive }}"
+      - name: Package (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist
+          cp target/release/game dist/
+          cp -r crates/game/assets dist/
+          tar -czf "${{ matrix.archive }}" -C dist .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.archive }}
+          generate_release_notes: true

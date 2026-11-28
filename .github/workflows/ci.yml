@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  test:
+    name: Sim tests and soak
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Formatting
+        run: cargo fmt --all --check
+      - name: Clippy (sim and shared)
+        run: cargo clippy -p shared -p sim --all-targets -- -D warnings
+      - name: Unit tests
+        run: cargo test -p shared -p sim
+      - name: Ten-year soak with a full-size crowd
+        run: cargo run --release -p sim --bin soak -- --years 10 --guests 1500
+
+  game:
+    name: Game builds (native and wasm)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Native check
+        run: cargo check -p game
+      - name: Browser check
+        run: cargo check -p game --target wasm32-unknown-unknown
+      - name: Art regenerates identically
+        run: |
+          cargo run -p gen_art
+          git diff --exit-code crates/game/assets crates/game/static

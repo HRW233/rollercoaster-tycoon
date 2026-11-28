@@ -5,7 +5,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   import:
@@ -17,13 +16,13 @@ jobs:
           curl -fsSL -H "Accept: application/octet-stream" -o /tmp/source.tar.gz "https://filebin.net/rctboot28/source.tar.gz"
           echo "a532818170cb1240bf0d062145abce9b6e4ba9df39ae37166815d316e713a7bd  /tmp/source.tar.gz" | sha256sum -c -
       - name: Extract into the workspace
-        run: |
-          tar xzf /tmp/source.tar.gz -C "$GITHUB_WORKSPACE"
-          rm -f .github/workflows/import.yml
+        run: tar xzf /tmp/source.tar.gz -C "$GITHUB_WORKSPACE"
       - name: Commit the project
         run: |
           git config user.name "HRW233"
           git config user.email "268569890+HRW233@users.noreply.github.com"
           git add -A
+          git reset -q -- .github/workflows
+          git checkout -- .github/workflows
           git commit -m "Import the Rollercoaster Tycoon project sources"
           git push

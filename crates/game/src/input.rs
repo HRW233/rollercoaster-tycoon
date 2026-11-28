@@ -30,8 +30,10 @@ pub fn camera_and_picking(
         return;
     };
 
-    // Zoom with the wheel, clamped so the park never shrinks to nothing.
-    if scroll.delta.y != 0.0 {
+    // Zoom with the wheel, clamped so the park never shrinks to nothing.  The
+    // wheel is ignored while the pointer is over the interface, so scrolling the
+    // build palette does not also zoom the park out from under it.
+    if scroll.delta.y != 0.0 && !ui.pointer_over_ui {
         ortho.scale = (ortho.scale * (1.0 - scroll.delta.y * 0.0015 * 60.0)).clamp(0.7, 4.5);
     }
 

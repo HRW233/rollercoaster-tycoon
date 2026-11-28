@@ -249,11 +249,14 @@ fn build_palette(ctx: &egui::Context, ui: &mut Ui) {
                 .show(root, |panel| {
                     panel.set_max_width(212.0);
                     panel.heading("Build");
-                    panel.small(format!(
-                        "Tool: {} (${})",
-                        ui.state.tool.label(),
-                        ui.state.tool.cost()
-                    ));
+                    // Inspecting is free, so it shows no price at all.
+                    let tool = ui.state.tool;
+                    let cost = tool.cost();
+                    if cost > 0 {
+                        panel.small(format!("Tool: {} (${cost})", tool.label()));
+                    } else {
+                        panel.small(format!("Tool: {}", tool.label()));
+                    }
                     panel.separator();
                     egui::ScrollArea::vertical()
                         .max_height(max_height)
@@ -725,13 +728,9 @@ fn saves_window(window: &mut egui::Ui, ui: &mut Ui) {
             };
             row.strong(name);
             match &current {
-                Some((meta, _)) => row.small(format!(
-                    "{} · {} · {} guests · {}",
-                    meta.saved_at,
-                    meta.park_name,
-                    meta.guests,
-                    meta.describe()
-                )),
+                // describe() already carries the park name, crowd size, cash
+                // and rating, so only the timestamp is added here.
+                Some((meta, _)) => row.small(format!("{} · {}", meta.saved_at, meta.describe())),
                 None => row.small("empty"),
             };
         });

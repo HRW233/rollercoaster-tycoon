@@ -42,7 +42,8 @@ impl Tool {
 
     pub fn cost(self) -> i64 {
         match self {
-            Tool::Inspect | Tool::Bulldoze => BULLDOZE_COST,
+            Tool::Inspect => 0,
+            Tool::Bulldoze => BULLDOZE_COST,
             Tool::Path => PATH_COST,
             Tool::Scenery(kind) => scenery_cost(kind),
             Tool::Ride(kind) => ride_spec(kind).cost,

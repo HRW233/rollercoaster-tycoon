@@ -163,19 +163,6 @@ pub fn draw_ui(
 
     ghost_overlay(ctx, &game, &state, &camera);
     toast_overlay(ctx, &state);
-    egui::Area::new(egui::Id::new("dbg"))
-        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(8.0, -8.0))
-        .show(ctx, |area| {
-            area.label(
-                egui::RichText::new(format!(
-                    "rects={} first={:?} ptr={:?}",
-                    state.panel_rects.len(),
-                    state.panel_rects.first(),
-                    ctx.input(|i| i.pointer.latest_pos())
-                ))
-                .monospace(),
-            );
-        });
 }
 
 fn hud(ctx: &egui::Context, ui: &mut Ui) {

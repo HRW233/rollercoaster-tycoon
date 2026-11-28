@@ -145,9 +145,8 @@ pub fn draw_ui(
         return;
     };
     ctx.set_visuals(egui::Visuals::light());
-    // The panels below set this again when the pointer is inside them, so the
-    // park ignores clicks and the wheel while the interface is under the cursor.
-    state.pointer_over_ui = false;
+    // The panels below record the screen rects they occupy.
+    state.panel_rects.clear();
 
     {
         let mut ui = Ui {
@@ -330,13 +329,11 @@ fn build_palette(ctx: &egui::Context, ui: &mut Ui) {
     mark_ui_rect(ui.state, area.response.rect);
 }
 
-/// Marks the pointer as being over the interface when it sits inside `rect`.
+/// Records the screen area a panel covers, so the park ignores the pointer there.
 fn mark_ui_rect(state: &mut UiState, rect: egui::Rect) {
-    if let Some(pointer) = state.pointer_pos {
-        if rect.contains(egui::pos2(pointer.x, pointer.y)) {
-            state.pointer_over_ui = true;
-        }
-    }
+    state
+        .panel_rects
+        .push((rect.min.x, rect.min.y, rect.max.x, rect.max.y));
 }
 
 fn section(panel: &mut egui::Ui, title: &str) {

@@ -100,10 +100,21 @@ pub struct UiState {
     pub autosaved_month: u64,
     pub show_controls: bool,
     pub last_save_message: Option<String>,
-    /// Set by the egui pass: the pointer is over a panel, not the park.
-    pub pointer_over_ui: bool,
-    /// Raw cursor position in window points, recorded before the interface runs.
-    pub pointer_pos: Option<Vec2>,
+    /// Rects of the HUD, palette and windows in window points, refreshed every
+    /// frame by the interface pass so the park can ignore the pointer inside them.
+    pub panel_rects: Vec<(f32, f32, f32, f32)>,
+}
+
+impl UiState {
+    /// True when `point` sits inside a panel, so clicks and the wheel belong to
+    /// the interface rather than the park underneath.
+    pub fn over_interface(&self, point: Vec2) -> bool {
+        self.panel_rects
+            .iter()
+            .any(|&(min_x, min_y, max_x, max_y)| {
+                point.x >= min_x && point.x <= max_x && point.y >= min_y && point.y <= max_y
+            })
+    }
 }
 
 impl Default for UiState {
@@ -119,8 +130,7 @@ impl Default for UiState {
             autosaved_month: 0,
             show_controls: true,
             last_save_message: None,
-            pointer_over_ui: false,
-            pointer_pos: None,
+            panel_rects: Vec::new(),
         }
     }
 }

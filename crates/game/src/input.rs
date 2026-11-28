@@ -30,14 +30,15 @@ pub fn camera_and_picking(
         return;
     };
 
-    // Remember the raw cursor: the interface pass uses it to decide whether the
-    // pointer is over a panel, which we cannot ask egui reliably in the browser.
-    ui.pointer_pos = window.cursor_position();
+    // The interface records the screen rects it covers; a pointer inside one of
+    // them belongs to the panels, not the park.
+    let cursor = window.cursor_position();
+    let over_ui = cursor.map_or(false, |point| ui.over_interface(point));
 
     // Zoom with the wheel, clamped so the park never shrinks to nothing.  The
     // wheel is ignored while the pointer is over the interface, so scrolling the
     // build palette does not also zoom the park out from under it.
-    if scroll.delta.y != 0.0 && !ui.pointer_over_ui {
+    if scroll.delta.y != 0.0 && !over_ui {
         ortho.scale = (ortho.scale * (1.0 - scroll.delta.y * 0.0015 * 60.0)).clamp(0.7, 4.5);
     }
 
@@ -67,7 +68,6 @@ pub fn camera_and_picking(
     camera_transform.translation.y = camera_transform.translation.y.clamp(-limit, limit);
 
     // Pointer -> tile.
-    let cursor = window.cursor_position();
     let size = window.size();
     let world_point = cursor.map(|cursor| {
         let scale = ortho.scale;
@@ -103,7 +103,7 @@ pub fn camera_and_picking(
     }
 
     // Left click builds with the current tool; right click inspects.
-    if mouse.just_pressed(MouseButton::Left) && !ui.pointer_over_ui {
+    if mouse.just_pressed(MouseButton::Left) && !over_ui {
         if let Some(pos) = ui.hover {
             match ui.tool {
                 Tool::Inspect => select_at(&game, &mut ui, pos),
@@ -123,7 +123,7 @@ pub fn camera_and_picking(
             }
         }
     }
-    if mouse.just_pressed(MouseButton::Right) && !ui.pointer_over_ui {
+    if mouse.just_pressed(MouseButton::Right) && !over_ui {
         if let Some(pos) = ui.hover {
             select_at(&game, &mut ui, pos);
             ui.tool = Tool::Inspect;

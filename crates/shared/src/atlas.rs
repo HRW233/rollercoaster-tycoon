@@ -45,7 +45,7 @@ pub fn grass_variant(x: i32, y: i32) -> GroundSprite {
     // Low-frequency worn patches: two-tile blocks, and only some tiles inside
     // them, so the lawn gets bare scuffs instead of a checkerboard.
     let patch = ((x >> 1).wrapping_mul(0x3721_9153) ^ (y >> 1).wrapping_mul(0x5032_1221)) as u32;
-    if (patch >> 11) % 23 == 0 && (h >> 9) % 11 == 0 {
+    if (patch >> 11).is_multiple_of(23) && (h >> 9).is_multiple_of(11) {
         return GroundSprite::GrassWorn;
     }
 

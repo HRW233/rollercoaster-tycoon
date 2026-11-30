@@ -36,12 +36,14 @@ pub struct CoasterCar(pub RideId);
 pub fn setup_camera(mut commands: Commands) {
     commands.spawn((
         Camera2d,
+        // One world pixel per screen pixel: the sheets are drawn at their
+        // native size, so the whole park stays on the pixel lattice.
         Projection::Orthographic(OrthographicProjection {
-            scale: 1.9,
+            scale: 1.0,
             ..OrthographicProjection::default_2d()
         }),
         // Look at the entrance plaza, where the starter paths and guests are.
-        Transform::from_xyz(-320.0, 60.0, 100.0),
+        Transform::from_xyz(-300.0, 260.0, 100.0),
     ));
 }
 
@@ -86,11 +88,13 @@ fn spawn_prop(commands: &mut Commands, art: &Art, pos: TilePos, sprite: ObjectSp
     };
     let at = tile_to_world(pos);
     s.color = Color::WHITE;
+    // The sprite art's ground line is drawn ten pixels above the cell bottom;
+    // anchoring here puts that line on the tile centre, where a prop stands.
     commands.spawn((
         StaticProp,
         Anchor::BOTTOM_CENTER,
         s,
-        Transform::from_xyz(at.x, at.y + 8.0, depth(pos, layer)),
+        Transform::from_xyz(at.x, at.y - 8.0, depth(pos, layer)),
     ));
 }
 
@@ -165,15 +169,16 @@ pub fn rebuild_static(
                     ObjectSprite::CarouselBase,
                     0.11,
                 );
-                if let Some(mut canopy) = art.object_sprite(ObjectSprite::CarouselCanopy) {
-                    canopy.custom_size = Some(Vec2::splat(96.0));
+                if let Some(canopy) = art.object_sprite(ObjectSprite::CarouselCanopy) {
                     let at = tile_to_world(centre);
+                    // The canopy cell is centred on the roof, which hangs its rim
+                    // just above the poles rising from the platform.
                     commands.spawn((
                         StaticProp,
                         Anchor::CENTER,
                         canopy,
                         Spin(0.35),
-                        Transform::from_xyz(at.x, at.y - 56.0, depth(centre, 0.2)),
+                        Transform::from_xyz(at.x, at.y + 98.0, depth(centre, 0.2)),
                     ));
                 }
             }
@@ -190,7 +195,7 @@ pub fn rebuild_static(
                         Anchor::CENTER,
                         spoke,
                         Spin(0.12),
-                        Transform::from_xyz(at.x, at.y - 80.0, depth(centre, 0.22)),
+                        Transform::from_xyz(at.x, at.y + 110.0, depth(centre, 0.22)),
                     ));
                 }
                 for corner in [(-1, -1), (1, -1), (-1, 1), (1, 1)] {
@@ -224,7 +229,7 @@ pub fn rebuild_static(
                         Anchor::BOTTOM_CENTER,
                         car,
                         CoasterCar(ride.id),
-                        Transform::from_xyz(at.x, at.y + 4.0, depth(centre, 0.3)),
+                        Transform::from_xyz(at.x, at.y - 8.0, depth(centre, 0.3)),
                     ));
                 }
             }
@@ -286,7 +291,7 @@ pub fn sync_people(
 
         match person {
             Some((at, cell, z)) => {
-                transform.translation = Vec3::new(at.x, at.y + 10.0, z);
+                transform.translation = Vec3::new(at.x, at.y - 4.0, z);
                 sprite.texture_atlas = Some(TextureAtlas {
                     layout: art.people_layout.clone(),
                     index: cell as usize,

@@ -14,7 +14,7 @@ pub const TILE_H: u32 = 32;
 // ------------------------------------------------------------------- ground
 
 pub const GROUND_SHEET: &str = "art/ground.png";
-pub const GROUND_COLS: u32 = 8;
+pub const GROUND_COLS: u32 = 9;
 
 /// Column of a ground tile inside [`GROUND_SHEET`].
 pub fn ground_index(sprite: GroundSprite) -> u32 {
@@ -27,14 +27,28 @@ pub fn ground_index(sprite: GroundSprite) -> u32 {
         GroundSprite::PathEnd => 5,
         GroundSprite::Queue => 6,
         GroundSprite::Water => 7,
+        GroundSprite::GrassWorn => 8,
     }
 }
 
 /// Ground tile a grass tile should use, chosen deterministically from a tile
 /// coordinate so the lawn has texture without any runtime randomness.
 pub fn grass_variant(x: i32, y: i32) -> GroundSprite {
-    // A cheap integer hash; identical on every platform.
-    let h = (x.wrapping_mul(73_856_093) ^ y.wrapping_mul(19_349_663)) as u32;
+    // A cheap integer hash, mixed so neighbouring tiles do not fall into the
+    // diagonal bands a plain multiply/xor produces. Identical on every platform.
+    let mut h = x.wrapping_mul(0x2C92_77B5) ^ y.wrapping_mul(0x6C8E_9CF5);
+    h ^= h >> 15;
+    h = h.wrapping_mul(0x0045_D9F3);
+    h ^= h >> 13;
+    let h = h as u32;
+
+    // Low-frequency worn patches: two-tile blocks, and only some tiles inside
+    // them, so the lawn gets bare scuffs instead of a checkerboard.
+    let patch = ((x >> 1).wrapping_mul(0x3721_9153) ^ (y >> 1).wrapping_mul(0x5032_1221)) as u32;
+    if (patch >> 11) % 7 == 0 && (h >> 9) % 3 == 0 {
+        return GroundSprite::GrassWorn;
+    }
+
     match (h >> 7) % 3 {
         0 => GroundSprite::GrassA,
         1 => GroundSprite::GrassB,
@@ -45,7 +59,7 @@ pub fn grass_variant(x: i32, y: i32) -> GroundSprite {
 // ------------------------------------------------------------------ objects
 
 pub const OBJECT_SHEET: &str = "art/objects.png";
-pub const OBJECT_CELL: u32 = 96;
+pub const OBJECT_CELL: u32 = 160;
 pub const OBJECT_COLS: u32 = 8;
 
 /// Cell index of a static object sprite, or `None` for the per-frame people

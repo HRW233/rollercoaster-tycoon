@@ -100,6 +100,8 @@ pub struct UiState {
     pub autosaved_month: u64,
     pub show_controls: bool,
     pub last_save_message: Option<String>,
+    /// Where the management window sits; the custom title bar drags it.
+    pub window_pos: (f32, f32),
     /// Rects of the HUD, palette and windows in window points, refreshed every
     /// frame by the interface pass so the park can ignore the pointer inside them.
     pub panel_rects: Vec<(f32, f32, f32, f32)>,
@@ -130,6 +132,7 @@ impl Default for UiState {
             autosaved_month: 0,
             show_controls: true,
             last_save_message: None,
+            window_pos: (238.0, 120.0),
             panel_rects: Vec::new(),
         }
     }

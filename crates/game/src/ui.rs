@@ -130,6 +130,83 @@ pub fn tick_toast(time: Res<Time>, mut state: ResMut<UiState>) {
     }
 }
 
+// --------------------------------------------------------------------- theme
+//
+// Late-90s chrome: aged tan plates, hard 1 px borders, a dark green title bar
+// and one orange accent. No rounded corners and no drop shadows.
+
+const TAN: egui::Color32 = egui::Color32::from_rgb(0xD8, 0xCE, 0xB4);
+const TAN_LIGHT: egui::Color32 = egui::Color32::from_rgb(0xE8, 0xDF, 0xC8);
+const TAN_DARK: egui::Color32 = egui::Color32::from_rgb(0xB4, 0xA9, 0x8B);
+const CHROME: egui::Color32 = egui::Color32::from_rgb(0x4A, 0x44, 0x36);
+const TITLE_GREEN: egui::Color32 = egui::Color32::from_rgb(0x1D, 0x5C, 0x3A);
+const CREAM_TEXT: egui::Color32 = egui::Color32::from_rgb(0xF2, 0xE9, 0xD0);
+const INK_TEXT: egui::Color32 = egui::Color32::from_rgb(0x2A, 0x2A, 0x22);
+const ORANGE: egui::Color32 = egui::Color32::from_rgb(0xD9, 0x82, 0x2B);
+/// Light sage for progress fills, so the dark text riding on them stays legible.
+const PROGRESS: egui::Color32 = egui::Color32::from_rgb(0x9C, 0xC4, 0x86);
+
+fn apply_og_theme(ctx: &egui::Context) {
+    let mut v = egui::Visuals::light();
+    v.dark_mode = false;
+    // No `override_text_color`: it also overrides the colour of selected labels
+    // and strong text, which egui picks from the widget state.
+    v.override_text_color = None;
+    v.panel_fill = TAN;
+    v.window_fill = TAN;
+    v.faint_bg_color = TAN_LIGHT;
+    v.extreme_bg_color = TAN_DARK;
+    v.window_stroke = egui::Stroke::new(1.0, CHROME);
+    v.window_corner_radius = egui::CornerRadius::ZERO;
+    v.menu_corner_radius = egui::CornerRadius::ZERO;
+    v.window_shadow = egui::epaint::Shadow::NONE;
+    v.popup_shadow = egui::epaint::Shadow::NONE;
+    v.selection.bg_fill = TITLE_GREEN;
+    v.selection.stroke = egui::Stroke::new(1.0, CREAM_TEXT);
+    v.hyperlink_color = ORANGE;
+    v.slider_trailing_fill = true;
+    v.striped = false;
+
+    v.widgets.noninteractive.bg_fill = TAN;
+    v.widgets.noninteractive.weak_bg_fill = TAN;
+    v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, CHROME);
+    v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, INK_TEXT);
+    v.widgets.noninteractive.corner_radius = egui::CornerRadius::ZERO;
+
+    v.widgets.inactive.bg_fill = TAN;
+    v.widgets.inactive.weak_bg_fill = TAN;
+    v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, CHROME);
+    v.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, INK_TEXT);
+    v.widgets.inactive.corner_radius = egui::CornerRadius::ZERO;
+
+    v.widgets.hovered.bg_fill = TAN_LIGHT;
+    v.widgets.hovered.weak_bg_fill = TAN_LIGHT;
+    v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, TITLE_GREEN);
+    v.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, INK_TEXT);
+    v.widgets.hovered.corner_radius = egui::CornerRadius::ZERO;
+
+    // Pressed widgets stay tan: egui also takes the "strong text" colour from
+    // this state, so a cream foreground would wash out every bold label.
+    v.widgets.active.bg_fill = TAN_DARK;
+    v.widgets.active.weak_bg_fill = TAN_DARK;
+    v.widgets.active.bg_stroke = egui::Stroke::new(1.0, CHROME);
+    v.widgets.active.fg_stroke = egui::Stroke::new(1.0, INK_TEXT);
+    v.widgets.active.corner_radius = egui::CornerRadius::ZERO;
+
+    v.widgets.open.bg_fill = TAN_DARK;
+    v.widgets.open.weak_bg_fill = TAN_DARK;
+    v.widgets.open.bg_stroke = egui::Stroke::new(1.0, CHROME);
+    v.widgets.open.fg_stroke = egui::Stroke::new(1.0, INK_TEXT);
+    v.widgets.open.corner_radius = egui::CornerRadius::ZERO;
+
+    ctx.set_visuals(v);
+    ctx.style_mut_of(egui::Theme::Light, |style| {
+        style.spacing.item_spacing = egui::vec2(6.0, 4.0);
+        style.spacing.button_padding = egui::vec2(6.0, 3.0);
+        style.spacing.slider_width = 140.0;
+    });
+}
+
 // ------------------------------------------------------------------ assembly
 
 pub fn draw_ui(
@@ -144,7 +221,7 @@ pub fn draw_ui(
     let Ok(ctx) = contexts.ctx_mut() else {
         return;
     };
-    ctx.set_visuals(egui::Visuals::light());
+    apply_og_theme(ctx);
     // The panels below record the screen rects they occupy.
     state.panel_rects.clear();
 
@@ -170,9 +247,9 @@ fn hud(ctx: &egui::Context, ui: &mut Ui) {
         .anchor(egui::Align2::LEFT_TOP, egui::vec2(10.0, 10.0))
         .show(ctx, |root| {
             egui::Frame::new()
-                .fill(egui::Color32::from_rgb(247, 242, 231))
-                .corner_radius(8)
-                .inner_margin(egui::Margin::symmetric(12, 8))
+                .fill(TAN)
+                .stroke(egui::Stroke::new(1.0, CHROME))
+                .inner_margin(egui::Margin::symmetric(10, 6))
                 .show(root, |bar| {
                     bar.horizontal_wrapped(|bar| {
                         bar.vertical(|bar| {
@@ -245,12 +322,17 @@ fn build_palette(ctx: &egui::Context, ui: &mut Ui) {
         .show(ctx, |root| {
             let max_height = (ctx.content_rect().height() - 96.0).max(140.0);
             egui::Frame::new()
-                .fill(egui::Color32::from_rgb(247, 242, 231))
-                .corner_radius(8)
-                .inner_margin(egui::Margin::symmetric(12, 8))
+                .fill(TAN)
+                .stroke(egui::Stroke::new(1.0, CHROME))
+                .inner_margin(egui::Margin::symmetric(10, 6))
                 .show(root, |panel| {
                     panel.set_max_width(212.0);
-                    panel.heading("Build");
+                    panel.label(
+                        egui::RichText::new("Build")
+                            .strong()
+                            .size(16.0)
+                            .color(TITLE_GREEN),
+                    );
                     // Inspecting is free, so it shows no price at all.
                     let tool = ui.state.tool;
                     let cost = tool.cost();
@@ -338,7 +420,7 @@ fn mark_ui_rect(state: &mut UiState, rect: egui::Rect) {
 
 fn section(panel: &mut egui::Ui, title: &str) {
     panel.add_space(6.0);
-    panel.strong(title);
+    panel.label(egui::RichText::new(title).strong().color(TITLE_GREEN));
 }
 
 fn tool_row(panel: &mut egui::Ui, ui: &mut Ui, tool: Tool, label: &str) {
@@ -365,20 +447,59 @@ fn management_windows(ctx: &egui::Context, ui: &mut Ui) {
         WindowKind::About => "About",
     };
     let mut open = true;
+    let pos = egui::pos2(ui.state.window_pos.0, ui.state.window_pos.1);
     let shown = egui::Window::new(title)
-        .open(&mut open)
-        .default_width(390.0)
-        .default_pos(egui::pos2(238.0, 120.0))
+        .title_bar(false)
+        .resizable(false)
         .collapsible(false)
-        .show(ctx, |window| match kind {
-            WindowKind::Park => park_window(window, ui),
-            WindowKind::Finances => finance_window(window, ui),
-            WindowKind::Rides => rides_window(window, ui),
-            WindowKind::Stalls => stalls_window(window, ui),
-            WindowKind::Staff => staff_window(window, ui),
-            WindowKind::Research => research_window(window, ui),
-            WindowKind::Saves => saves_window(window, ui),
-            WindowKind::About => about_window(window),
+        .current_pos(pos)
+        .default_width(380.0)
+        .show(ctx, |window| {
+            // A hand-drawn green title strip with the window's own close button.
+            egui::Frame::new()
+                .fill(TITLE_GREEN)
+                .stroke(egui::Stroke::new(1.0, CHROME))
+                .inner_margin(egui::Margin::symmetric(8, 4))
+                .show(window, |bar| {
+                    bar.horizontal(|row| {
+                        let drag = row.add(
+                            egui::Label::new(egui::RichText::new(title).strong().color(CREAM_TEXT))
+                                .sense(egui::Sense::click_and_drag()),
+                        );
+                        if drag.dragged() {
+                            let delta = drag.drag_delta();
+                            ui.state.window_pos.0 += delta.x;
+                            ui.state.window_pos.1 += delta.y;
+                        }
+                        row.with_layout(
+                            egui::Layout::right_to_left(egui::Align::Center),
+                            |right| {
+                                if right
+                                    .add(
+                                        egui::Button::new(
+                                            egui::RichText::new("X").color(CREAM_TEXT),
+                                        )
+                                        .frame(false),
+                                    )
+                                    .clicked()
+                                {
+                                    open = false;
+                                }
+                            },
+                        );
+                    });
+                });
+            window.add_space(8.0);
+            match kind {
+                WindowKind::Park => park_window(window, ui),
+                WindowKind::Finances => finance_window(window, ui),
+                WindowKind::Rides => rides_window(window, ui),
+                WindowKind::Stalls => stalls_window(window, ui),
+                WindowKind::Staff => staff_window(window, ui),
+                WindowKind::Research => research_window(window, ui),
+                WindowKind::Saves => saves_window(window, ui),
+                WindowKind::About => about_window(window),
+            }
         });
     if let Some(shown) = &shown {
         mark_ui_rect(ui.state, shown.response.rect);
@@ -418,6 +539,7 @@ fn park_window(window: &mut egui::Ui, ui: &mut Ui) {
     ] {
         window.add(
             egui::ProgressBar::new(value.clamp(0.0, 1.0))
+                .fill(PROGRESS)
                 .text(format!("{label}: {:.0}%", value * 100.0)),
         );
     }
@@ -686,7 +808,7 @@ fn research_window(window: &mut egui::Ui, ui: &mut Ui) {
                 points.saturating_sub(research.points)
             ));
             let progress = research.points as f32 / points as f32;
-            window.add(egui::ProgressBar::new(progress.clamp(0.0, 1.0)));
+            window.add(egui::ProgressBar::new(progress.clamp(0.0, 1.0)).fill(PROGRESS));
         }
         None => {
             window.label("Every research item has been unlocked.");
@@ -930,11 +1052,11 @@ fn toast_overlay(ctx: &egui::Context, state: &UiState) {
         .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -28.0))
         .show(ctx, |area| {
             egui::Frame::new()
-                .fill(egui::Color32::from_rgb(32, 36, 43))
-                .inner_margin(egui::Margin::symmetric(14, 8))
-                .corner_radius(6)
+                .fill(TITLE_GREEN)
+                .stroke(egui::Stroke::new(1.0, CREAM_TEXT))
+                .inner_margin(egui::Margin::symmetric(12, 6))
                 .show(area, |area| {
-                    area.colored_label(egui::Color32::from_rgb(247, 242, 231), message);
+                    area.colored_label(CREAM_TEXT, message);
                 });
         });
 }

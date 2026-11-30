@@ -91,6 +91,8 @@ pub enum GroundSprite {
     PathEnd,
     Queue,
     Water,
+    /// A grass tile with a trodden dirt patch, so large lawns are not uniform.
+    GrassWorn,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

@@ -35,11 +35,12 @@ pub fn camera_and_picking(
     let cursor = window.cursor_position();
     let over_ui = cursor.map_or(false, |point| ui.over_interface(point));
 
-    // Zoom with the wheel, clamped so the park never shrinks to nothing.  The
-    // wheel is ignored while the pointer is over the interface, so scrolling the
-    // build palette does not also zoom the park out from under it.
+    // Zoom with the wheel in whole steps, so sprites always land on the pixel
+    // lattice. The wheel is ignored while the pointer is over the interface, so
+    // scrolling the build palette does not also zoom the park out from under it.
     if scroll.delta.y != 0.0 && !over_ui {
-        ortho.scale = (ortho.scale * (1.0 - scroll.delta.y * 0.0015 * 60.0)).clamp(0.7, 4.5);
+        let direction = if scroll.delta.y > 0.0 { -1 } else { 1 };
+        ortho.scale = zoom_step(ortho.scale, direction);
     }
 
     // Keyboard panning, in screen units per second.
@@ -66,6 +67,10 @@ pub fn camera_and_picking(
     let limit = 1_900.0;
     camera_transform.translation.x = camera_transform.translation.x.clamp(-limit, limit);
     camera_transform.translation.y = camera_transform.translation.y.clamp(-limit, limit);
+    // Pan on whole zoom steps, so tiles never sit between screen pixels.
+    let step = ortho.scale;
+    camera_transform.translation.x = (camera_transform.translation.x / step).round() * step;
+    camera_transform.translation.y = (camera_transform.translation.y / step).round() * step;
 
     // Pointer -> tile.
     let size = window.size();
@@ -128,6 +133,27 @@ pub fn camera_and_picking(
             select_at(&game, &mut ui, pos);
             ui.tool = Tool::Inspect;
         }
+    }
+}
+
+/// Integer zoom levels; 1.0 is one sprite pixel per screen pixel.
+const ZOOM_STEPS: [f32; 3] = [1.0, 2.0, 3.0];
+
+/// The next level in `direction` (-1 zooms in, 1 zooms out).
+fn zoom_step(scale: f32, direction: i32) -> f32 {
+    if direction < 0 {
+        ZOOM_STEPS
+            .iter()
+            .rev()
+            .copied()
+            .find(|step| *step < scale - 0.01)
+            .unwrap_or(ZOOM_STEPS[0])
+    } else {
+        ZOOM_STEPS
+            .iter()
+            .copied()
+            .find(|step| *step > scale + 0.01)
+            .unwrap_or(ZOOM_STEPS[2])
     }
 }
 

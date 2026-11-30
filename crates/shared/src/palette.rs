@@ -1,4 +1,9 @@
 //! The project palette. Every colour in the game comes from here.
+//!
+//! The ramps are deliberately narrow and earthy: four grass shades, a warm
+//! paving set, deep water and a small wood/steel set. Print-era sprites only
+//! ever looked right with a limited palette, so the art generator picks from
+//! these constants rather than inventing shades at the call site.
 
 use serde::{Deserialize, Serialize};
 
@@ -36,35 +41,79 @@ impl Rgb8 {
     }
 }
 
-pub const GRASS: Rgb8 = Rgb8::hex(0x6DBE45);
-pub const GRASS_DARK: Rgb8 = Rgb8::hex(0x57A336);
-pub const PATH: Rgb8 = Rgb8::hex(0xD9C08C);
-pub const PATH_DARK: Rgb8 = Rgb8::hex(0xC0A671);
-pub const WATER: Rgb8 = Rgb8::hex(0x3FA9E0);
-pub const WATER_DARK: Rgb8 = Rgb8::hex(0x2E86B8);
+// ------------------------------------------------------------------- grass
+
+/// Kelly green, the lit face of a lawn tile.
+pub const GRASS: Rgb8 = Rgb8::hex(0x6BAE4E);
+/// Sunlit blades and the top edge of a tile.
+pub const GRASS_LIGHT: Rgb8 = Rgb8::hex(0x84C463);
+/// Blade shadow and the lower edge of a tile.
+pub const GRASS_DARK: Rgb8 = Rgb8::hex(0x4E8A3C);
+/// Deeper clumps and the outline between grass and dirt.
+pub const GRASS_DEEP: Rgb8 = Rgb8::hex(0x3A6B2C);
+/// The darkest grass, used for the deep rim of a worn patch.
+pub const GRASS_SHADE: Rgb8 = Rgb8::hex(0x2C5222);
+
+// -------------------------------------------------------------------- dirt
+
+pub const DIRT: Rgb8 = Rgb8::hex(0x7A5A3A);
+pub const DIRT_DARK: Rgb8 = Rgb8::hex(0x5C4128);
+pub const DIRT_LIGHT: Rgb8 = Rgb8::hex(0x94724C);
+
+// -------------------------------------------------------------------- path
+
+/// Warm sand paving, the main pedestrian colour.
+pub const PATH: Rgb8 = Rgb8::hex(0xC9B183);
+pub const PATH_LIGHT: Rgb8 = Rgb8::hex(0xE0CBA0);
+pub const PATH_DARK: Rgb8 = Rgb8::hex(0xB39A6B);
+/// The joint between paving stones.
+pub const PATH_SHADE: Rgb8 = Rgb8::hex(0x8E7549);
+/// The hard curb along the two lower edges of a path tile.
+pub const PATH_EDGE: Rgb8 = Rgb8::hex(0x6E5A36);
+
+// ------------------------------------------------------------------- water
+
+/// Deep lake blue.
+pub const WATER: Rgb8 = Rgb8::hex(0x2C5F9E);
+/// Mid-depth banding.
+pub const WATER_MID: Rgb8 = Rgb8::hex(0x3B7CBE);
+/// Sun glint, also the top edge of a water tile.
+pub const WATER_LIGHT: Rgb8 = Rgb8::hex(0x6FB3DC);
+/// Ripple foam.
+pub const WATER_FOAM: Rgb8 = Rgb8::hex(0xDCEFF7);
+/// The bottom of the lake and the lower tile edge.
+pub const WATER_DARK: Rgb8 = Rgb8::hex(0x1E446F);
+
+// -------------------------------------------------------------------- misc
+
 pub const SKY_TOP: Rgb8 = Rgb8::hex(0xFFD9A0);
 pub const SKY_BOTTOM: Rgb8 = Rgb8::hex(0x7FC6E8);
+/// Sprite outline and interface ink.
 pub const INK: Rgb8 = Rgb8::hex(0x20242B);
 pub const INK_SOFT: Rgb8 = Rgb8::hex(0x4A5261);
-pub const ACCENT: Rgb8 = Rgb8::hex(0xFF7A2F);
-pub const POSITIVE: Rgb8 = Rgb8::hex(0x3FBF7F);
-pub const NEGATIVE: Rgb8 = Rgb8::hex(0xE04B4B);
-pub const WARN: Rgb8 = Rgb8::hex(0xF2C14E);
-pub const PANEL: Rgb8 = Rgb8::hex(0xF7F2E7);
-pub const PANEL_DARK: Rgb8 = Rgb8::hex(0xE4DCC9);
+pub const ACCENT: Rgb8 = Rgb8::hex(0xD9822B);
+pub const POSITIVE: Rgb8 = Rgb8::hex(0x3F9E6A);
+pub const NEGATIVE: Rgb8 = Rgb8::hex(0xC8453E);
+pub const WARN: Rgb8 = Rgb8::hex(0xE0B040);
+/// Interface chrome: aged tan panels, a lighter face and a darker edge.
+pub const PANEL: Rgb8 = Rgb8::hex(0xD8CEB4);
+pub const PANEL_LIGHT: Rgb8 = Rgb8::hex(0xE8DFC8);
+pub const PANEL_DARK: Rgb8 = Rgb8::hex(0xB4A98B);
+/// Warm off-white used for highlights and painted trim.
+pub const CREAM: Rgb8 = Rgb8::hex(0xF2E6C6);
 pub const WHITE: Rgb8 = Rgb8::hex(0xFFFFFF);
 
 /// Tint variants used for guest/staff palette swaps (deterministic per guest).
 pub const GUEST_SHIRTS: [Rgb8; 6] = [
-    Rgb8::hex(0xE5533D),
-    Rgb8::hex(0x3A7BD5),
-    Rgb8::hex(0xF2B33D),
-    Rgb8::hex(0x8E5AC8),
-    Rgb8::hex(0x2FAE8F),
-    Rgb8::hex(0xE8639B),
+    Rgb8::hex(0xC4453C),
+    Rgb8::hex(0x2F5FA8),
+    Rgb8::hex(0xD99A2B),
+    Rgb8::hex(0x7B4A9E),
+    Rgb8::hex(0x2A8A78),
+    Rgb8::hex(0xC25A81),
 ];
 pub const SKIN_TONES: [Rgb8; 4] = [
-    Rgb8::hex(0xF1C9A5),
+    Rgb8::hex(0xEDC4A0),
     Rgb8::hex(0xD8A077),
     Rgb8::hex(0xA9744B),
     Rgb8::hex(0x6F4A2F),

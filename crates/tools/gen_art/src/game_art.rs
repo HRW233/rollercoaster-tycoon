@@ -119,15 +119,11 @@ fn draw_ground(pix: &mut Pixmap, ox: i32, sprite: GroundSprite, seed: u32) {
     let rim = match sprite {
         GroundSprite::GrassA | GroundSprite::GrassB | GroundSprite::GrassC => {
             draw_grass(pix, ox, sprite, &mut rng);
-            (
-                GRASS.lerp(GRASS_LIGHT, 0.55),
-                GRASS.lerp(GRASS_DARK, 0.6),
-                1,
-            )
+            (GRASS_LIGHT, GRASS_DARK, 1)
         }
         GroundSprite::GrassWorn => {
             draw_grass(pix, ox, sprite, &mut rng);
-            (GRASS.lerp(GRASS_LIGHT, 0.55), GRASS_SHADE, 1)
+            (GRASS_LIGHT, GRASS_SHADE, 1)
         }
         GroundSprite::Path | GroundSprite::PathCorner | GroundSprite::PathEnd => {
             draw_path(pix, ox, &mut rng);
@@ -171,24 +167,45 @@ fn tile_spot(rng: &mut p::Rng) -> (i32, i32) {
 
 fn draw_grass(pix: &mut Pixmap, ox: i32, sprite: GroundSprite, rng: &mut p::Rng) {
     let base = match sprite {
-        GroundSprite::GrassB => GRASS.lerp(GRASS_DARK, 0.12),
-        GroundSprite::GrassC => GRASS.lerp(GRASS_LIGHT, 0.12),
+        GroundSprite::GrassB => GRASS.lerp(GRASS_DARK, 0.17),
+        GroundSprite::GrassC => GRASS.lerp(GRASS_LIGHT, 0.16),
         _ => GRASS,
     };
     p::rect(pix, ox, 0, 64, 32, p::color(base));
 
-    // Broad mottling, dabbed rather than blended so it survives at 1:1. Kept
-    // sparse: a lawn reads as a lawn, not as a carpet of noise.
-    for _ in 0..7 {
+    // Diagonal stipple along the two isometric axes: short dashes in the light
+    // and dark greens, which is how the 1999 lawn was textured. Denser than a
+    // dab because at 1:1 a sparse lawn reads as a flat wash.
+    for _ in 0..44 {
+        let (x, y) = tile_spot(rng);
+        let x = ox + x;
+        let len = 2 + rng.int(3) as i32;
+        let rise = if rng.chance(0.5) { -1 } else { 1 };
+        let c = if rng.chance(0.55) {
+            GRASS_DARK
+        } else {
+            GRASS_LIGHT
+        };
+        for i in 0..len {
+            p::blend(
+                pix,
+                x + i,
+                y + rise * (i / 2),
+                c,
+                if i == 0 { 112 } else { 86 },
+            );
+        }
+    }
+    // Single-pixel flecks fill the gaps between the dashes, so the texture
+    // holds up when the sheet is viewed at its native size.
+    for _ in 0..44 {
         let (x, y) = tile_spot(rng);
         let c = if rng.chance(0.5) {
-            GRASS_LIGHT
-        } else {
             GRASS_DARK
+        } else {
+            GRASS_LIGHT
         };
-        p::blend(pix, ox + x, y, c, 56);
-        p::blend(pix, ox + x + 1, y, c, 38);
-        p::blend(pix, ox + x, y + 1, c, 38);
+        p::blend(pix, ox + x, y, c, 80);
     }
 
     // Blade tufts: three strokes each, dark at the root and lit at the tip.
@@ -223,33 +240,32 @@ fn draw_grass(pix: &mut Pixmap, ox: i32, sprite: GroundSprite, rng: &mut p::Rng)
             }
         }
         GroundSprite::GrassWorn => {
-            // A trodden patch: dithered edge, hard dirt centre, pebbles.
+            // A trodden patch: dirt showing through thinning grass, not a pile
+            // of soil. The core is dirt mixed back toward the lawn so a patch
+            // reads as wear rather than as a hole in the map.
+            let worn = GRASS.lerp(DIRT, 0.38);
             for y in 2..30 {
                 for x in 6..58 {
                     let dx = (x as f32 + 0.5 - 32.0) / 16.5;
                     let dy = (y as f32 + 0.5 - 17.0) / 7.5;
                     let d = dx * dx + dy * dy;
-                    if d < 0.64 {
-                        p::put(pix, ox + x, y, p::color(DIRT));
-                    } else if d < 1.0 && p::bayer(x, y) < 10 {
-                        p::put(pix, ox + x, y, p::color(DIRT));
-                    } else if d < 1.18 && p::bayer(x, y) < 5 {
-                        p::put(pix, ox + x, y, p::color(GRASS_DARK));
-                    } else if d < 1.35 && p::bayer(x, y) < 3 {
-                        p::put(pix, ox + x, y, p::color(DIRT_LIGHT));
+                    if d < 0.56 {
+                        p::put(pix, ox + x, y, p::color(worn));
+                    } else if d < 0.92 && p::bayer(x, y) < 9 {
+                        p::put(pix, ox + x, y, p::color(worn));
+                    } else if d < 1.12 && p::bayer(x, y) < 5 {
+                        p::put(pix, ox + x, y, p::color(GRASS_DEEP));
+                    } else if d < 1.3 && p::bayer(x, y) < 3 {
+                        p::put(pix, ox + x, y, p::color(DIRT.lerp(GRASS, 0.4)));
                     }
                 }
             }
-            for _ in 0..7 {
+            for _ in 0..4 {
                 let (x, y) = tile_spot(rng);
                 let x = ox + x;
-                p::put(pix, x, y, p::color(DIRT_DARK));
-                p::put(pix, x + 1, y, p::color(DIRT_DARK));
-                p::put(pix, x, y + 1, p::color(DIRT_LIGHT));
-            }
-            for _ in 0..3 {
-                let (x, y) = tile_spot(rng);
-                p::put(pix, ox + x, y, p::color(Rgb8::hex(0xA59C86)));
+                p::put(pix, x, y, p::color(worn.lerp(DIRT_DARK, 0.3)));
+                p::put(pix, x + 1, y, p::color(worn.lerp(DIRT_DARK, 0.3)));
+                p::put(pix, x, y + 1, p::color(worn.lerp(GRASS_LIGHT, 0.3)));
             }
         }
         _ => {
@@ -264,30 +280,35 @@ fn draw_grass(pix: &mut Pixmap, ox: i32, sprite: GroundSprite, rng: &mut p::Rng)
 
 fn draw_path(pix: &mut Pixmap, ox: i32, rng: &mut p::Rng) {
     p::rect(pix, ox, 0, 64, 32, p::color(PATH));
-    // Courses of small paving stones, offset every other row.
-    for row in 0..6 {
-        let y = 1 + row * 5;
-        let offset = if row % 2 == 0 { 0 } else { 4 };
+    // Cast concrete slabs: a course every eight pixels, the joints staggered on
+    // alternate courses. One pixel wide, so they survive at 1:1.
+    for row in 0..4 {
+        let y = 4 + row * 8;
+        let shift = if row % 2 == 0 { 0 } else { 4 };
         for col in 0..9 {
-            let x = ox - 4 + offset + col * 8;
-            let stone = match rng.int(12) {
-                0 => PATH_DARK,
-                1 | 2 => PATH_LIGHT,
-                _ => PATH,
-            };
-            rect(pix, x, y, 7, 4, stone);
-            if row % 2 == 0 {
-                rect(pix, x, y, 7, 1, PATH_LIGHT);
-            }
-            rect(pix, x, y + 3, 7, 1, PATH_SHADE);
+            let x = ox - 4 + shift + col * 8;
+            rect(pix, x, y, 7, 1, PATH_SHADE);
+            rect(pix, x, y + 1, 1, 7, PATH_SHADE);
         }
     }
-    // A couple of stones are cracked or half-buried.
-    for _ in 0..5 {
+    // Aggregate speckle: single pixels, weighted to the darker tone so the slab
+    // looks cast rather than painted.
+    for _ in 0..90 {
+        let x = ox + rng.int(64) as i32;
+        let y = rng.int(32) as i32;
+        let c = match rng.int(5) {
+            0 | 1 => PATH_DARK,
+            2 => PATH_LIGHT,
+            _ => continue,
+        };
+        p::blend(pix, x, y, c, 120);
+    }
+    // A few slabs are cracked or patched.
+    for _ in 0..4 {
         let x = ox + 4 + rng.int(56) as i32;
         let y = 3 + rng.int(26) as i32;
-        p::blend(pix, x, y, PATH_EDGE, 70);
-        p::blend(pix, x + 1, y + 1, PATH_EDGE, 45);
+        p::blend(pix, x, y, PATH_EDGE, 80);
+        p::blend(pix, x + 1, y + 1, PATH_EDGE, 50);
     }
 }
 
@@ -351,6 +372,12 @@ fn draw_water(pix: &mut Pixmap, ox: i32, rng: &mut p::Rng) {
     }
     p::hline(pix, ox + 26, ox + 40, 19, p::color(WATER_LIGHT));
     p::hline(pix, ox + 29, ox + 37, 20, p::color(WATER_FOAM));
+    // Single-pixel sparkles scattered over the surface.
+    for _ in 0..7 {
+        let x = ox + 8 + rng.int(48) as i32;
+        let y = 6 + rng.int(20) as i32;
+        p::put(pix, x, y, p::color(WATER_FOAM));
+    }
 }
 
 // ------------------------------------------------------------------- objects
@@ -402,7 +429,7 @@ fn draw_object(pix: &mut Pixmap, ox: i32, oy: i32, sprite: ObjectSprite) {
 
     match sprite {
         ObjectSprite::Tree => {
-            p::shadow(pix, cx as f32, base as f32 + 1.0, 28.0, 9.0, INK, 85);
+            p::shadow(pix, cx as f32 + 3.0, base as f32 + 1.0, 28.0, 9.0, INK, 85);
             rect(pix, cx - 6, base - 44, 5, 44, BARK);
             rect(pix, cx - 1, base - 44, 6, 44, BARK_DARK);
             rect(pix, cx - 5, base - 34, 1, 22, BARK_LIGHT);
@@ -429,9 +456,23 @@ fn draw_object(pix: &mut Pixmap, ox: i32, oy: i32, sprite: ObjectSprite) {
             // Shade pockets on the lower right.
             circle(pix, (cx + 18) as f32, (base - 42) as f32, 8.0, LEAF_DEEP);
             circle(pix, (cx + 2) as f32, (base - 38) as f32, 7.0, LEAF_DEEP);
+
+            // Ordered-dither foliage: a light and a dark leaf tone broken up by
+            // the 4x4 matrix, clipped to the canopy. Flat circles read as a
+            // green balloon at 1:1; dappled ones read as a tree.
+            for y in (base - 92)..(base - 46) {
+                for x in (cx - 44)..(cx + 44) {
+                    let b = p::bayer(x, y);
+                    if b < 8 {
+                        p::tint_at(pix, x, y, LEAF_DEEP, 78);
+                    } else if b > 13 {
+                        p::tint_at(pix, x, y, LEAF_HI, 62);
+                    }
+                }
+            }
         }
         ObjectSprite::Bench => {
-            p::shadow(pix, cx as f32, base as f32 + 1.0, 24.0, 7.0, INK, 70);
+            p::shadow(pix, cx as f32 + 3.0, base as f32 + 1.0, 24.0, 7.0, INK, 70);
             rect(pix, cx - 20, base - 18, 3, 18, IRON_DARK);
             rect(pix, cx + 17, base - 18, 3, 18, IRON_DARK);
             rect(pix, cx - 20, base - 38, 3, 20, IRON_DARK);
@@ -446,7 +487,7 @@ fn draw_object(pix: &mut Pixmap, ox: i32, oy: i32, sprite: ObjectSprite) {
             rect(pix, cx - 24, base - 24, 48, 1, IRON_LIGHT);
         }
         ObjectSprite::Bin => {
-            p::shadow(pix, cx as f32, base as f32 + 1.0, 11.0, 4.0, INK, 60);
+            p::shadow(pix, cx as f32 + 3.0, base as f32 + 1.0, 11.0, 4.0, INK, 60);
             rect(pix, cx - 8, base - 26, 16, 24, BIN_BODY);
             rect(pix, cx - 8, base - 26, 4, 24, BIN_LIGHT);
             rect(pix, cx + 3, base - 26, 5, 24, BIN_DARK);
@@ -464,7 +505,7 @@ fn draw_object(pix: &mut Pixmap, ox: i32, oy: i32, sprite: ObjectSprite) {
             rect(pix, cx - 8, base - 8, 16, 1, BIN_DARK);
         }
         ObjectSprite::Lamp => {
-            p::shadow(pix, cx as f32, base as f32 + 1.0, 9.0, 4.0, INK, 55);
+            p::shadow(pix, cx as f32 + 3.0, base as f32 + 1.0, 9.0, 4.0, INK, 55);
             rect(pix, cx - 6, base - 6, 12, 6, IRON_DARK);
             rect(pix, cx - 6, base - 6, 12, 2, IRON_LIGHT);
             rect(pix, cx - 2, base - 48, 4, 42, IRON);
@@ -482,7 +523,7 @@ fn draw_object(pix: &mut Pixmap, ox: i32, oy: i32, sprite: ObjectSprite) {
             }
         }
         ObjectSprite::CarouselBase => {
-            p::shadow(pix, cx as f32, base as f32 + 2.0, 46.0, 12.0, INK, 85);
+            p::shadow(pix, cx as f32 + 3.0, base as f32 + 2.0, 46.0, 12.0, INK, 85);
             // Wooden drum, planked around the rim.
             oval(
                 pix,
@@ -589,7 +630,7 @@ fn draw_object(pix: &mut Pixmap, ox: i32, oy: i32, sprite: ObjectSprite) {
             rect(pix, cx - 62, oy + 103, 124, 2, GOLD);
         }
         ObjectSprite::ShipBase => {
-            p::shadow(pix, cx as f32, base as f32 + 2.0, 40.0, 11.0, INK, 85);
+            p::shadow(pix, cx as f32 + 3.0, base as f32 + 2.0, 40.0, 11.0, INK, 85);
             // Pier deck.
             rect(pix, cx - 40, base - 8, 80, 6, WOOD);
             rect(pix, cx - 40, base - 8, 80, 2, WOOD_LIGHT);
@@ -682,7 +723,7 @@ fn draw_object(pix: &mut Pixmap, ox: i32, oy: i32, sprite: ObjectSprite) {
             }
         }
         ObjectSprite::WheelBase => {
-            p::shadow(pix, cx as f32, base as f32 + 2.0, 40.0, 12.0, INK, 85);
+            p::shadow(pix, cx as f32 + 3.0, base as f32 + 2.0, 40.0, 12.0, INK, 85);
             rect(pix, cx - 42, base - 10, 84, 6, WOOD);
             rect(pix, cx - 42, base - 10, 84, 2, WOOD_LIGHT);
             rect(pix, cx - 42, base - 4, 84, 4, WOOD_DARK);
@@ -770,7 +811,7 @@ fn draw_object(pix: &mut Pixmap, ox: i32, oy: i32, sprite: ObjectSprite) {
             }
         }
         ObjectSprite::WheelPod => {
-            p::shadow(pix, cx as f32, base as f32 + 1.0, 16.0, 5.0, INK, 70);
+            p::shadow(pix, cx as f32 + 3.0, base as f32 + 1.0, 16.0, 5.0, INK, 70);
             rect(pix, cx - 14, base - 24, 28, 22, PANEL_DARK);
             rect(pix, cx - 14, base - 24, 6, 22, PANEL_LIGHT);
             rect(pix, cx + 8, base - 24, 6, 22, Rgb8::hex(0xB9AC8E));
@@ -783,7 +824,7 @@ fn draw_object(pix: &mut Pixmap, ox: i32, oy: i32, sprite: ObjectSprite) {
             rect(pix, cx - 8, base - 36, 16, 1, GOLD);
         }
         ObjectSprite::FlumeChute => {
-            p::shadow(pix, cx as f32, base as f32 + 1.0, 34.0, 10.0, INK, 75);
+            p::shadow(pix, cx as f32 + 3.0, base as f32 + 1.0, 34.0, 10.0, INK, 75);
             rect(pix, cx - 26, base - 24, 4, 24, WOOD_DARK);
             rect(pix, cx + 14, base - 18, 4, 18, WOOD_DARK);
             let pts = [
@@ -931,7 +972,7 @@ enum Symbol {
 
 /// A striped-awning kiosk: body, hatch, counter, scalloped awning and sign.
 fn stall(pix: &mut Pixmap, cx: i32, base: i32, awning: Rgb8, sign: Rgb8, symbol: Symbol) {
-    p::shadow(pix, cx as f32, base as f32 + 1.0, 30.0, 9.0, INK, 80);
+    p::shadow(pix, cx as f32 + 3.0, base as f32 + 1.0, 30.0, 9.0, INK, 80);
     rect(pix, cx - 30, base - 46, 3, 46, WOOD_DARK);
     rect(pix, cx + 27, base - 46, 3, 46, WOOD_DARK);
     rect(pix, cx - 26, base - 44, 52, 38, CREAM);
@@ -1017,7 +1058,7 @@ fn stall(pix: &mut Pixmap, cx: i32, base: i32, awning: Rgb8, sign: Rgb8, symbol:
 
 /// The park entrance/exit board: two posts, a rimmed board and a cream arrow.
 fn park_sign(pix: &mut Pixmap, cx: i32, base: i32, board: Rgb8, dir: i32) {
-    p::shadow(pix, cx as f32, base as f32 + 1.0, 30.0, 7.0, INK, 70);
+    p::shadow(pix, cx as f32 + 3.0, base as f32 + 1.0, 30.0, 7.0, INK, 70);
     rect(pix, cx - 24, base - 34, 5, 34, WOOD_DARK);
     rect(pix, cx + 19, base - 34, 5, 34, WOOD_DARK);
     rect(pix, cx - 24, base - 34, 2, 34, WOOD);

@@ -132,17 +132,20 @@ pub fn tick_toast(time: Res<Time>, mut state: ResMut<UiState>) {
 
 // --------------------------------------------------------------------- theme
 //
-// Late-90s chrome: aged tan plates, hard 1 px borders, a dark green title bar
-// and one orange accent. No rounded corners and no drop shadows.
+// Late-90s chrome: warm taupe plates, hard 1 px borders, a dark taupe title bar
+// and one orange accent. No rounded corners and no drop shadows. The taupe is
+// the colour of the original windows, not a modern cream UI.
 
-const TAN: egui::Color32 = egui::Color32::from_rgb(0xD8, 0xCE, 0xB4);
-const TAN_LIGHT: egui::Color32 = egui::Color32::from_rgb(0xE8, 0xDF, 0xC8);
-const TAN_DARK: egui::Color32 = egui::Color32::from_rgb(0xB4, 0xA9, 0x8B);
-const CHROME: egui::Color32 = egui::Color32::from_rgb(0x4A, 0x44, 0x36);
-const TITLE_GREEN: egui::Color32 = egui::Color32::from_rgb(0x1D, 0x5C, 0x3A);
-const CREAM_TEXT: egui::Color32 = egui::Color32::from_rgb(0xF2, 0xE9, 0xD0);
-const INK_TEXT: egui::Color32 = egui::Color32::from_rgb(0x2A, 0x2A, 0x22);
+const TAN: egui::Color32 = egui::Color32::from_rgb(0xA7, 0x9A, 0x85);
+const TAN_LIGHT: egui::Color32 = egui::Color32::from_rgb(0xC6, 0xBA, 0xA2);
+const TAN_DARK: egui::Color32 = egui::Color32::from_rgb(0x7E, 0x73, 0x61);
+const CHROME: egui::Color32 = egui::Color32::from_rgb(0x2E, 0x27, 0x19);
+const TITLE_BAR: egui::Color32 = egui::Color32::from_rgb(0x4D, 0x45, 0x35);
+const CREAM_TEXT: egui::Color32 = egui::Color32::from_rgb(0xF4, 0xEA, 0xD2);
+const INK_TEXT: egui::Color32 = egui::Color32::from_rgb(0x17, 0x13, 0x10);
 const ORANGE: egui::Color32 = egui::Color32::from_rgb(0xD9, 0x82, 0x2B);
+/// Section headings inside a panel: a dark olive that reads on taupe.
+const LABEL: egui::Color32 = egui::Color32::from_rgb(0x33, 0x40, 0x1F);
 /// Light sage for progress fills, so the dark text riding on them stays legible.
 const PROGRESS: egui::Color32 = egui::Color32::from_rgb(0x9C, 0xC4, 0x86);
 
@@ -161,7 +164,7 @@ fn apply_og_theme(ctx: &egui::Context) {
     v.menu_corner_radius = egui::CornerRadius::ZERO;
     v.window_shadow = egui::epaint::Shadow::NONE;
     v.popup_shadow = egui::epaint::Shadow::NONE;
-    v.selection.bg_fill = TITLE_GREEN;
+    v.selection.bg_fill = TITLE_BAR;
     v.selection.stroke = egui::Stroke::new(1.0, CREAM_TEXT);
     v.hyperlink_color = ORANGE;
     v.slider_trailing_fill = true;
@@ -181,7 +184,7 @@ fn apply_og_theme(ctx: &egui::Context) {
 
     v.widgets.hovered.bg_fill = TAN_LIGHT;
     v.widgets.hovered.weak_bg_fill = TAN_LIGHT;
-    v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, TITLE_GREEN);
+    v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, CHROME);
     v.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, INK_TEXT);
     v.widgets.hovered.corner_radius = egui::CornerRadius::ZERO;
 
@@ -331,7 +334,7 @@ fn build_palette(ctx: &egui::Context, ui: &mut Ui) {
                         egui::RichText::new("Build")
                             .strong()
                             .size(16.0)
-                            .color(TITLE_GREEN),
+                            .color(LABEL),
                     );
                     // Inspecting is free, so it shows no price at all.
                     let tool = ui.state.tool;
@@ -420,7 +423,7 @@ fn mark_ui_rect(state: &mut UiState, rect: egui::Rect) {
 
 fn section(panel: &mut egui::Ui, title: &str) {
     panel.add_space(6.0);
-    panel.label(egui::RichText::new(title).strong().color(TITLE_GREEN));
+    panel.label(egui::RichText::new(title).strong().color(LABEL));
 }
 
 fn tool_row(panel: &mut egui::Ui, ui: &mut Ui, tool: Tool, label: &str) {
@@ -457,7 +460,7 @@ fn management_windows(ctx: &egui::Context, ui: &mut Ui) {
         .show(ctx, |window| {
             // A hand-drawn green title strip with the window's own close button.
             egui::Frame::new()
-                .fill(TITLE_GREEN)
+                .fill(TITLE_BAR)
                 .stroke(egui::Stroke::new(1.0, CHROME))
                 .inner_margin(egui::Margin::symmetric(8, 4))
                 .show(window, |bar| {
@@ -537,10 +540,14 @@ fn park_window(window: &mut egui::Ui, ui: &mut Ui) {
         ("Not too crowded", rating.crowding),
         ("Rides and variety", rating.ride_score),
     ] {
+        // egui paints progress text in the selection colour, which is cream for
+        // selected labels; on the sage fill that vanishes. Set it explicitly.
         window.add(
             egui::ProgressBar::new(value.clamp(0.0, 1.0))
                 .fill(PROGRESS)
-                .text(format!("{label}: {:.0}%", value * 100.0)),
+                .text(
+                    egui::RichText::new(format!("{label}: {:.0}%", value * 100.0)).color(INK_TEXT),
+                ),
         );
     }
     window.separator();
@@ -1052,7 +1059,7 @@ fn toast_overlay(ctx: &egui::Context, state: &UiState) {
         .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -28.0))
         .show(ctx, |area| {
             egui::Frame::new()
-                .fill(TITLE_GREEN)
+                .fill(TITLE_BAR)
                 .stroke(egui::Stroke::new(1.0, CREAM_TEXT))
                 .inner_margin(egui::Margin::symmetric(12, 6))
                 .show(area, |area| {

@@ -43,46 +43,48 @@ impl Rgb8 {
 
 // ------------------------------------------------------------------- grass
 
-/// Kelly green, the lit face of a lawn tile.
-pub const GRASS: Rgb8 = Rgb8::hex(0x6BAE4E);
+/// Muted park green, the lit face of a lawn tile. Deliberately duller than a
+/// modern "grass green": the 1999 lawn sat between olive and moss.
+pub const GRASS: Rgb8 = Rgb8::hex(0x6C9C46);
 /// Sunlit blades and the top edge of a tile.
-pub const GRASS_LIGHT: Rgb8 = Rgb8::hex(0x84C463);
+pub const GRASS_LIGHT: Rgb8 = Rgb8::hex(0x8CBA5B);
 /// Blade shadow and the lower edge of a tile.
-pub const GRASS_DARK: Rgb8 = Rgb8::hex(0x4E8A3C);
+pub const GRASS_DARK: Rgb8 = Rgb8::hex(0x4E7834);
 /// Deeper clumps and the outline between grass and dirt.
-pub const GRASS_DEEP: Rgb8 = Rgb8::hex(0x3A6B2C);
+pub const GRASS_DEEP: Rgb8 = Rgb8::hex(0x3A5C26);
 /// The darkest grass, used for the deep rim of a worn patch.
-pub const GRASS_SHADE: Rgb8 = Rgb8::hex(0x2C5222);
+pub const GRASS_SHADE: Rgb8 = Rgb8::hex(0x2B451C);
 
 // -------------------------------------------------------------------- dirt
 
-pub const DIRT: Rgb8 = Rgb8::hex(0x7A5A3A);
-pub const DIRT_DARK: Rgb8 = Rgb8::hex(0x5C4128);
-pub const DIRT_LIGHT: Rgb8 = Rgb8::hex(0x94724C);
+pub const DIRT: Rgb8 = Rgb8::hex(0x8A7550);
+pub const DIRT_DARK: Rgb8 = Rgb8::hex(0x665439);
+pub const DIRT_LIGHT: Rgb8 = Rgb8::hex(0xA5926A);
 
 // -------------------------------------------------------------------- path
 
-/// Warm sand paving, the main pedestrian colour.
-pub const PATH: Rgb8 = Rgb8::hex(0xC9B183);
-pub const PATH_LIGHT: Rgb8 = Rgb8::hex(0xE0CBA0);
-pub const PATH_DARK: Rgb8 = Rgb8::hex(0xB39A6B);
-/// The joint between paving stones.
-pub const PATH_SHADE: Rgb8 = Rgb8::hex(0x8E7549);
+/// Pale concrete paving, the main pedestrian colour. Slightly warm grey, not
+/// sand: the original footpaths were cast slabs, not gravel.
+pub const PATH: Rgb8 = Rgb8::hex(0xB9AE94);
+pub const PATH_LIGHT: Rgb8 = Rgb8::hex(0xD2C7AC);
+pub const PATH_DARK: Rgb8 = Rgb8::hex(0xA1967E);
+/// The joint between paving slabs.
+pub const PATH_SHADE: Rgb8 = Rgb8::hex(0x837A64);
 /// The hard curb along the two lower edges of a path tile.
-pub const PATH_EDGE: Rgb8 = Rgb8::hex(0x6E5A36);
+pub const PATH_EDGE: Rgb8 = Rgb8::hex(0x57503E);
 
 // ------------------------------------------------------------------- water
 
 /// Deep lake blue.
-pub const WATER: Rgb8 = Rgb8::hex(0x2C5F9E);
+pub const WATER: Rgb8 = Rgb8::hex(0x2A6B9C);
 /// Mid-depth banding.
-pub const WATER_MID: Rgb8 = Rgb8::hex(0x3B7CBE);
+pub const WATER_MID: Rgb8 = Rgb8::hex(0x3C86B4);
 /// Sun glint, also the top edge of a water tile.
-pub const WATER_LIGHT: Rgb8 = Rgb8::hex(0x6FB3DC);
+pub const WATER_LIGHT: Rgb8 = Rgb8::hex(0x7FC4DC);
 /// Ripple foam.
 pub const WATER_FOAM: Rgb8 = Rgb8::hex(0xDCEFF7);
 /// The bottom of the lake and the lower tile edge.
-pub const WATER_DARK: Rgb8 = Rgb8::hex(0x1E446F);
+pub const WATER_DARK: Rgb8 = Rgb8::hex(0x1C4E74);
 
 // -------------------------------------------------------------------- misc
 
@@ -95,10 +97,11 @@ pub const ACCENT: Rgb8 = Rgb8::hex(0xD9822B);
 pub const POSITIVE: Rgb8 = Rgb8::hex(0x3F9E6A);
 pub const NEGATIVE: Rgb8 = Rgb8::hex(0xC8453E);
 pub const WARN: Rgb8 = Rgb8::hex(0xE0B040);
-/// Interface chrome: aged tan panels, a lighter face and a darker edge.
-pub const PANEL: Rgb8 = Rgb8::hex(0xD8CEB4);
-pub const PANEL_LIGHT: Rgb8 = Rgb8::hex(0xE8DFC8);
-pub const PANEL_DARK: Rgb8 = Rgb8::hex(0xB4A98B);
+/// Interface chrome: the taupe-grey plates of the original windows, with a
+/// lighter bevel face and a darker edge.
+pub const PANEL: Rgb8 = Rgb8::hex(0xA79A85);
+pub const PANEL_LIGHT: Rgb8 = Rgb8::hex(0xC6BAA2);
+pub const PANEL_DARK: Rgb8 = Rgb8::hex(0x7E7361);
 /// Warm off-white used for highlights and painted trim.
 pub const CREAM: Rgb8 = Rgb8::hex(0xF2E6C6);
 pub const WHITE: Rgb8 = Rgb8::hex(0xFFFFFF);

@@ -155,6 +155,17 @@ pub fn blend(pix: &mut Pixmap, x: i32, y: i32, c: Rgb8, a: u8) {
     }
 }
 
+/// Dabs texture onto an existing solid pixel and leaves the transparent space
+/// alone, so a sprite keeps its hard silhouette while gaining an ordered dither.
+pub fn tint_at(pix: &mut Pixmap, x: i32, y: i32, c: Rgb8, a: u8) {
+    let Some(i) = index(pix, x, y) else {
+        return;
+    };
+    if pix.pixels()[i].alpha() >= 128 {
+        blend(pix, x, y, c, a);
+    }
+}
+
 pub fn hline(pix: &mut Pixmap, x0: i32, x1: i32, y: i32, c: Color) {
     for x in x0.min(x1)..=x0.max(x1) {
         put(pix, x, y, c);

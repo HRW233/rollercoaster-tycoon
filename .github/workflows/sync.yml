@@ -1,0 +1,33 @@
+name: One-time asset sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Tarball URL
+        required: true
+      sha:
+        description: SHA-256 of the tarball
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch bundle
+        run: |
+          curl -fsSL "${{ inputs.url }}" -o /tmp/sync.tar.gz
+          echo "${{ inputs.sha }}  /tmp/sync.tar.gz" | sha256sum -c
+      - name: Apply and push
+        run: |
+          tar -xzf /tmp/sync.tar.gz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Redraw the park in RollerCoaster Tycoon style"
+          git push
